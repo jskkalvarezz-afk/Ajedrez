@@ -1,0 +1,24 @@
+{
+  "name": "entrenador-ajedrez",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run engine && tsc --noEmit && vite build",
+    "test": "vitest run",
+    "engine": "mkdir -p public/engine && cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/engine/"
+  },
+  "dependencies": {
+    "@lichess-org/chessground": "^10.5.0",
+    "chess.js": "1.4.0",
+    "preact": "^10.24.3",
+    "stockfish": "19.0.1"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.9.1",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,282 @@
+import type { Chapter } from './types'
+
+// Parte 0: Primeros pasos (0 → 450). Para empezar desde cero.
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const AFTER_E4_E5 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'
+
+export const PART0: Chapter[] = [
+  {
+    id: 'P0C01', part: 0, num: 1, title: 'El tablero y las piezas',
+    summary: ['El tablero tiene 64 casillas: columnas de la a a la h y filas del 1 al 8.', 'La casilla de abajo a la derecha siempre es blanca.', 'Valores: peón 1, caballo 3, alfil 3, torre 5, dama 9.'],
+    pages: [
+      { text: 'Bienvenida al ajedrez. Empezamos por lo básico, sin prisa.\n\nEl tablero tiene 8 columnas (de la «a» a la «h», de izquierda a derecha) y 8 filas (del 1 al 8, de abajo arriba). Cada casilla tiene nombre: la columna y la fila. Por ejemplo, la casilla marcada es e4.\n\nTruco para colocarlo bien: la casilla de abajo a la derecha siempre es blanca.', fen: START, marks: ['e4', 'h1'] },
+      { text: 'Cada bando empieza con 16 piezas: 8 peones, 2 torres, 2 caballos, 2 alfiles, la dama y el rey.\n\nLa dama empieza en la casilla de su color: la dama blanca en d1 (blanca) y la negra en d8 (negra). El rey se pone a su lado.', fen: START, marks: ['d1', 'd8', 'e1', 'e8'] },
+      { text: 'Recordemos cómo se mueve cada pieza:\n\n• Torre: en línea recta, tantas casillas como quiera.\n• Alfil: en diagonal, tantas casillas como quiera.\n• Dama: como torre y alfil juntos.\n• Rey: una casilla en cualquier dirección.\n• Caballo: en «L» (dos casillas y una de lado); es la única que salta.\n• Peón: avanza una casilla (dos en su primera jugada) y captura en diagonal.', fen: '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1', arrows: ['d4d8', 'd4h8', 'd4a1', 'd4h4'] },
+      { text: 'Las piezas no valen lo mismo. Estos valores te ayudan a decidir si un cambio te conviene:\n\n• Peón: 1\n• Caballo: 3\n• Alfil: 3\n• Torre: 5\n• Dama: 9\n• Rey: no se puede cambiar; si lo pierdes, pierdes la partida.\n\nPruébalo: saca el caballo de g1 a f3.', tryIt: { kind: 'move', fen: START, prompt: 'Mueve el caballo de g1 a f3', accept: ['g1f3'] } },
+    ],
+    exercises: [
+      { kind: 'move', fen: START, prompt: 'Mueve el peón de e2 dos casillas', accept: ['e2e4'] },
+      { kind: 'move', fen: START, prompt: 'Saca el caballo de b1 a c3', accept: ['b1c3'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', prompt: 'Lleva la torre hasta a8', accept: ['a1a8'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/2B1K3 w - - 0 1', prompt: 'Mueve el alfil hasta h6', accept: ['c1h6'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/4K1N1 w - - 0 1', prompt: 'Mueve el caballo a una casilla donde salte en «L»: a h3', accept: ['g1h3'] },
+    ],
+    test: [
+      { kind: 'choice', question: '¿De qué color es la casilla de abajo a la derecha (h1)?', options: ['Blanca', 'Negra'], correct: 0 },
+      { kind: 'move', fen: START, prompt: 'Mueve el peón de d2 dos casillas', accept: ['d2d4'] },
+      { kind: 'move', fen: START, prompt: 'Saca el caballo de g1 a f3', accept: ['g1f3'] },
+      { kind: 'choice', question: '¿Cuánto vale una torre?', options: ['1', '3', '5', '9'], correct: 2 },
+      { kind: 'choice', question: '¿Qué vale más?', options: ['Un alfil', 'Una torre', 'Valen igual'], correct: 1 },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1', prompt: 'Lleva la torre a a8', accept: ['a1a8'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/2B1K3 w - - 0 1', prompt: 'Mueve el alfil a h6', accept: ['c1h6'] },
+      { kind: 'choice', question: '¿Cuántas casillas tiene el tablero?', options: ['32', '64', '100'], correct: 1 },
+    ],
+  },
+  {
+    id: 'P0C02', part: 0, num: 2, title: 'Jaque, mate y ahogado',
+    summary: ['Jaque: el rey está atacado. Hay que salir siempre.', 'Se sale del jaque moviendo el rey, tapando o capturando la pieza que ataca.', 'Mate: jaque sin salida (gana). Ahogado: sin jugadas y sin jaque (tablas).'],
+    pages: [
+      { text: 'Cuando una pieza ataca al rey, el rey está en JAQUE. Aquí la torre blanca da jaque al rey negro por la columna e.\n\nEstar en jaque no es perder: es obligatorio salir del jaque en la jugada siguiente.', fen: '4k3/8/8/8/8/8/8/4R1K1 b - - 0 1', arrows: ['e1e8'] },
+      { text: 'Hay tres formas de salir de un jaque:\n\n1. Mover el rey a una casilla que no esté atacada.\n2. Tapar: poner una pieza entre el atacante y el rey.\n3. Capturar la pieza que da jaque.\n\nPruébalo: la torre negra da jaque. Cápturala con el rey.', tryIt: { kind: 'move', fen: '4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', prompt: 'Sal del jaque capturando la torre', accept: ['e1e2'] } },
+      { text: 'JAQUE MATE es un jaque del que no se puede salir. Gana quien da el mate.\n\nAquí la torre da jaque en a8. El rey negro no puede escapar (sus peones le tapan), nadie puede tapar y nadie puede capturar la torre. Es mate.', fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', arrows: ['a8g8'], marks: ['g8'] },
+      { text: 'AHOGADO: el bando que mueve no está en jaque, pero no tiene ninguna jugada legal. La partida acaba en tablas (empate).\n\nAquí juegan negras: el rey no está en jaque y todas sus casillas están atacadas. Es ahogado. ¡Cuidado con esto cuando vayas ganando!', fen: 'k7/8/1Q6/8/8/8/8/6K1 b - - 0 1', marks: ['a8'] },
+    ],
+    exercises: [
+      { kind: 'move', fen: '4k3/8/8/8/8/8/3q4/4K3 w - - 0 1', prompt: 'Sal del jaque capturando la dama', accept: ['e1d2'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/3B4/r3K3 w - - 0 1', prompt: 'Sal del jaque tapando con el alfil', accept: ['d2c1'] },
+      { kind: 'mate', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', prompt: 'Da jaque mate' },
+    ],
+    test: [
+      { kind: 'choice', fen: '4k3/8/8/8/8/8/8/4R1K1 b - - 0 1', question: '¿El rey negro está en jaque?', options: ['Sí', 'No'], correct: 0 },
+      { kind: 'choice', fen: 'R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', question: 'Juegan negras. ¿Es jaque mate?', options: ['Sí', 'No'], correct: 0 },
+      { kind: 'choice', fen: 'k7/8/1Q6/8/8/8/8/6K1 b - - 0 1', question: 'Juegan negras. ¿Qué pasa?', options: ['Jaque mate', 'Ahogado: tablas', 'Pueden mover'], correct: 1 },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/8/4RK2 b - - 0 1', prompt: 'Sal del jaque moviendo el rey', accept: ['e8d7', 'e8d8', 'e8f7', 'e8f8'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/3B4/r3K3 w - - 0 1', prompt: 'Sal del jaque tapando con el alfil', accept: ['d2c1'] },
+      { kind: 'move', fen: '4k3/8/8/8/8/8/3q4/4K3 w - - 0 1', prompt: 'Sal del jaque capturando la pieza que ataca', accept: ['e1d2'] },
+      { kind: 'mate', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', prompt: 'Da jaque mate' },
+      { kind: 'choice', question: 'Si no tienes ninguna jugada legal y NO estás en jaque, la partida es…', options: ['Victoria', 'Tablas (ahogado)', 'Derrota'], correct: 1 },
+    ],
+  },
+  {
+    id: 'P0C03', part: 0, num: 3, title: 'Las jugadas especiales',
+    summary: ['Enroque: el rey se mueve dos casillas hacia la torre y la torre salta al otro lado.', 'Captura al paso: solo justo después de que un peón rival avance dos casillas a tu lado.', 'Coronación: el peón que llega al final se convierte en dama, torre, alfil o caballo.'],
+    pages: [
+      { text: 'El ENROQUE pone a salvo al rey y saca la torre. El rey se mueve dos casillas hacia una torre, y la torre salta al otro lado del rey.\n\nSolo se puede si: ni el rey ni esa torre se han movido, no hay piezas en medio, el rey no está en jaque y no pasa ni cae en una casilla atacada.\n\nPruébalo: enroca corto (el rey va a g1).', tryIt: { kind: 'move', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', prompt: 'Enroca corto', accept: ['e1g1'] } },
+      { text: 'CAPTURA AL PASO: si un peón rival avanza dos casillas y se queda justo al lado de tu peón, puedes capturarlo como si solo hubiera avanzado una. Solo en la jugada inmediata.\n\nAquí las negras acaban de jugar d7-d5. El peón de e5 puede capturar al paso yendo a d6.', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', arrows: ['e5d6'], marks: ['d5'] },
+      { text: 'CORONACIÓN: cuando un peón llega a la última fila se convierte en otra pieza (dama, torre, alfil o caballo). Casi siempre se elige dama.\n\nPruébalo: corona el peón de a7 en dama.', tryIt: { kind: 'move', fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', prompt: 'Corona en dama', accept: ['a7a8q'] } },
+    ],
+    exercises: [
+      { kind: 'move', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', prompt: 'Enroca largo (el rey va a c1)', accept: ['e1c1'] },
+      { kind: 'move', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', prompt: 'Captura al paso', accept: ['e5d6'] },
+      { kind: 'move', fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', prompt: 'Corona en dama', accept: ['a7a8q'] },
+    ],
+    test: [
+      { kind: 'move', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', prompt: 'Enroca corto', accept: ['e1g1'] },
+      { kind: 'move', fen: 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1', prompt: 'Enroca largo', accept: ['e1c1'] },
+      { kind: 'choice', question: 'El rey ya se movió antes y volvió a su casilla. ¿Puede enrocar?', options: ['Sí', 'No'], correct: 1 },
+      { kind: 'move', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', prompt: 'Las negras acaban de jugar d7-d5. Captura al paso', accept: ['e5d6'] },
+      { kind: 'move', fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', prompt: 'Corona el peón en dama', accept: ['a7a8q'] },
+      { kind: 'choice', question: '¿En qué piezas puede coronar un peón?', options: ['Solo en dama', 'Dama, torre, alfil o caballo', 'En cualquiera, también en rey'], correct: 1 },
+      { kind: 'choice', question: '¿Se puede enrocar estando en jaque?', options: ['Sí', 'No'], correct: 1 },
+      { kind: 'move', fen: '6k1/P7/8/8/8/8/8/4K3 w - - 0 1', prompt: 'Corona dando jaque', accept: ['a7a8q', 'a7a8r'] },
+    ],
+  },
+  {
+    id: 'P0C04', part: 0, num: 4, title: 'Cómo se gana y cómo se empata',
+    summary: ['Se gana por mate, por abandono del rival o porque se le acaba el tiempo.', 'Tablas: ahogado, material insuficiente, triple repetición, 50 jugadas o acuerdo.', 'Rey contra rey, o rey y una pieza menor contra rey, siempre es tablas.'],
+    pages: [
+      { text: 'Formas de GANAR:\n\n• Dar jaque mate.\n• Que el rival abandone (se rinde).\n• Que al rival se le acabe el tiempo del reloj (si tú todavía puedes dar mate).' },
+      { text: 'Formas de hacer TABLAS (empate):\n\n• Ahogado: el que mueve no tiene jugadas y no está en jaque.\n• Material insuficiente: nadie puede dar mate (por ejemplo, rey contra rey).\n• Triple repetición: la misma posición se repite 3 veces.\n• 50 jugadas sin capturas ni movimientos de peón.\n• Acuerdo entre los dos jugadores.', fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', marks: ['h8'] },
+      { text: 'Fíjate en el último ejemplo: juegan negras, el rey de h8 no está en jaque pero no tiene casillas. Es ahogado: tablas, aunque las blancas tengan una dama de más. Cuando vayas ganando, deja siempre una casilla libre al rey rival hasta que puedas dar mate.' },
+    ],
+    exercises: [
+      { kind: 'choice', question: 'Rey contra rey: ¿qué pasa?', options: ['Tablas por material insuficiente', 'Gana quien mueve', 'Hay que seguir jugando'], correct: 0 },
+      { kind: 'choice', question: 'Se repite la misma posición 3 veces. ¿Qué pasa?', options: ['Tablas', 'Pierde quien repite'], correct: 0 },
+    ],
+    test: [
+      { kind: 'choice', question: 'Rey contra rey: ¿qué pasa?', options: ['Tablas por material insuficiente', 'Gana quien mueve', 'Hay que seguir jugando'], correct: 0 },
+      { kind: 'choice', question: 'Rey y alfil contra rey solo:', options: ['Tablas: no se puede dar mate', 'Gana el del alfil'], correct: 0 },
+      { kind: 'choice', question: 'Rey y torre contra rey solo:', options: ['Tablas', 'Se puede dar mate'], correct: 1 },
+      { kind: 'choice', question: 'Se te acaba el tiempo y el rival tiene piezas para dar mate:', options: ['Pierdes', 'Tablas'], correct: 0 },
+      { kind: 'choice', question: 'Se repite la misma posición 3 veces:', options: ['Tablas', 'Pierde quien repite'], correct: 0 },
+      { kind: 'choice', fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', question: 'Juegan negras. ¿Cómo acaba?', options: ['Ahogado: tablas', 'Mate: ganan blancas'], correct: 0 },
+      { kind: 'choice', question: 'Abandonar significa…', options: ['Rendirse y perder la partida', 'Pedir tablas'], correct: 0 },
+      { kind: 'choice', question: '¿Cuántas jugadas seguidas sin capturas ni movimientos de peón dan tablas?', options: ['20', '50', '100'], correct: 1 },
+    ],
+  },
+  {
+    id: 'P0C05', part: 0, num: 5, title: 'Leer y escribir jugadas',
+    summary: ['Una jugada se escribe con la letra de la pieza y la casilla de destino: Cf3.', 'R rey, D dama, T torre, A alfil, C caballo; el peón no lleva letra.', 'x captura, + jaque, # mate, O-O enroque corto, O-O-O enroque largo.'],
+    pages: [
+      { text: 'Para seguir el libro y revisar tus partidas hay que leer jugadas. Se escribe la inicial de la pieza y la casilla a la que va:\n\n• R = rey, D = dama, T = torre, A = alfil, C = caballo.\n• El peón no lleva letra: «e4» es un peón que va a e4.\n\nEjemplo: «Cf3» es un caballo que va a f3.', fen: START, arrows: ['g1f3'] },
+      { text: 'Símbolos:\n\n• x = captura: «Axf7» es el alfil que captura en f7.\n• + = jaque. # = jaque mate.\n• O-O = enroque corto. O-O-O = enroque largo.\n• Las jugadas se numeran: «1. e4 e5» es la primera jugada de blancas y la de negras.\n\nPruébalo: juega Ac4.', tryIt: { kind: 'move', fen: AFTER_E4_E5, prompt: 'Juega Ac4', accept: ['f1c4'] } },
+    ],
+    exercises: [
+      { kind: 'move', fen: START, prompt: 'Juega Cc3', accept: ['b1c3'] },
+      { kind: 'move', fen: AFTER_E4_E5, prompt: 'Juega Cf3', accept: ['g1f3'] },
+    ],
+    test: [
+      { kind: 'move', fen: START, prompt: 'Juega Cf3', accept: ['g1f3'] },
+      { kind: 'move', fen: START, prompt: 'Juega e4', accept: ['e2e4'] },
+      { kind: 'move', fen: START, prompt: 'Juega d4', accept: ['d2d4'] },
+      { kind: 'move', fen: AFTER_E4_E5, prompt: 'Juega Ac4', accept: ['f1c4'] },
+      { kind: 'move', fen: AFTER_E4_E5, prompt: 'Juega Dh5', accept: ['d1h5'] },
+      { kind: 'choice', question: '¿Qué significa Cxe5?', options: ['El caballo captura en e5', 'El caballo va a e5 sin capturar', 'El rey captura en e5'], correct: 0 },
+      { kind: 'choice', question: '¿Qué significa el símbolo #?', options: ['Jaque', 'Jaque mate', 'Captura'], correct: 1 },
+      { kind: 'choice', question: 'O-O es…', options: ['Enroque corto', 'Enroque largo', 'Tablas'], correct: 0 },
+    ],
+  },
+  {
+    id: 'P0C06', part: 0, num: 6, title: 'Capturar sin perder',
+    summary: ['Una pieza sin defensa se puede capturar gratis.', 'Si la pieza está defendida, cuenta: ¿lo que ganas vale más que lo que pierdes?', 'Antes de capturar, mira siempre cómo te responde el rival.'],
+    pages: [
+      { text: 'Capturar está bien… si no pierdes más de lo que ganas.\n\nAquí el caballo negro de d5 no tiene defensa: la torre lo captura gratis.', fen: '4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1', arrows: ['d1d5'] },
+      { text: 'Ahora cuidado: el peón de e5 SÍ está defendido por el caballo de c6. Si juegas Cxe5, las negras responden Cxe5 y has cambiado tu caballo (3) por un peón (1). Mal negocio.', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', arrows: ['f3e5', 'c6e5'] },
+      { text: 'Pruébalo: la dama negra se ha quedado sin defensa. ¡Captúrala!', tryIt: { kind: 'capture', fen: 'rnb1kbnr/pppp1ppp/8/4p1q1/4P3/3P4/PPP2PPP/RNBQKBNR w KQkq - 1 3', prompt: 'Captura la pieza que te regalan' } },
+    ],
+    exercises: [
+      { kind: 'capture', fen: '4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1' },
+      { kind: 'capture', fen: '4k3/8/8/8/6b1/7P/8/4K3 w - - 0 1' },
+      { kind: 'capture', fen: '4k3/8/8/8/8/2N5/7K/2r5 b - - 0 1' },
+    ],
+    bank: { themes: ['hangingPiece'], maxRating: 700, count: 4 },
+    test: [
+      { kind: 'capture', fen: '4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1' },
+      { kind: 'capture', fen: '4k3/8/8/8/6b1/7P/8/4K3 w - - 0 1' },
+      { kind: 'choice', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', question: '¿Es buena idea Cxe5?', options: ['Sí, gano un peón', 'No: el caballo de c6 recaptura y pierdo mi caballo'], correct: 1 },
+      { kind: 'capture', fen: 'r3k3/8/8/8/8/8/8/Q3K3 w - - 0 1' },
+      { kind: 'capture', fen: '4k3/8/8/8/8/2N5/7K/2r5 b - - 0 1' },
+      { kind: 'choice', fen: '4k3/3p4/8/8/8/8/8/3QK3 w - - 0 1', question: '¿Es buena Dxd7+?', options: ['Sí', 'No: el rey captura la dama'], correct: 1 },
+      { kind: 'capture', fen: '6k1/8/8/8/3q4/8/1B6/6K1 w - - 0 1' },
+      { kind: 'capture', fen: '4k3/8/8/8/8/8/1p6/1R2K3 w - - 0 1' },
+    ],
+  },
+  {
+    id: 'P0C07', part: 0, num: 7, title: 'El mate en 1',
+    summary: ['Para encontrar un mate, haz la lista de TODOS tus jaques.', 'Para cada jaque: ¿el rey puede escapar, tapar o capturar?', 'Los mates más comunes: en la última fila y con la dama apoyada.'],
+    pages: [
+      { text: 'Un mate en 1 es una jugada que da jaque mate directamente. El método:\n\n1. Busca todas las jugadas que dan jaque.\n2. Para cada una, comprueba si el rey puede escapar, si se puede tapar o si se puede capturar la pieza.\n3. Si no hay salida: ¡mate!', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', arrows: ['a1a8'] },
+      { text: 'El mate del pastor: la dama captura en f7 apoyada por el alfil. El rey no puede capturarla porque el alfil la defiende.', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', arrows: ['h5f7', 'c4f7'] },
+      { text: 'Pruébalo: da mate en 1.', tryIt: { kind: 'mate', fen: '3k4/8/3K4/8/8/8/8/7R w - - 0 1', prompt: 'Da mate en 1' } },
+    ],
+    exercises: [
+      { kind: 'mate', fen: '6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1' },
+      { kind: 'mate', fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1' },
+    ],
+    bank: { themes: ['mateIn1'], maxRating: 800, count: 5 },
+    test: [
+      { kind: 'mate', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1' },
+      { kind: 'mate', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4' },
+      { kind: 'mate', fen: 'k7/8/1K6/8/8/8/8/6Q1 w - - 0 1' },
+      { kind: 'mate', fen: '6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1' },
+      { kind: 'mate', fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1' },
+      { kind: 'mate', fen: '1r4k1/8/8/8/8/8/5PPP/6K1 b - - 0 1' },
+      { kind: 'mate', fen: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 1' },
+      { kind: 'mate', fen: '3k4/8/3K4/8/8/8/8/7R w - - 0 1' },
+    ],
+  },
+  {
+    id: 'P0C08', part: 0, num: 8, title: 'Mate con dos torres',
+    summary: ['La escalera: una torre corta una fila y la otra da jaque en la siguiente.', 'Las torres se turnan y empujan al rey hasta el borde.', 'Mantén las torres lejos del rey rival para que no las capture.'],
+    pages: [
+      { text: 'La escalera es el mate más sencillo. Una torre corta al rey en una fila y la otra da jaque en la siguiente. Se van turnando hasta el borde.\n\nAquí: 1. Ta7 encierra al rey en la última fila, y tras …Rg8 llega Tb8 mate. Pulsa «Ver jugada».', fen: '7k/8/8/8/8/8/R7/1R4K1 w - - 0 1', demo: ['a2a7', 'h8g8', 'b1b8'] },
+      { text: 'Cuidado: si una torre queda al lado del rey rival y sin defensa, el rey la captura. Mueve las torres lejos, al otro lado del tablero, y sigue con la escalera.' },
+    ],
+    exercises: [
+      { kind: 'mate', fen: '6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1' },
+      { kind: 'mate2', fen: '7k/8/8/8/8/8/R7/1R4K1 w - - 0 1', prompt: 'Mate en 2: primera jugada' },
+    ],
+    game: { fen: '4k3/8/8/8/8/8/8/R3K2R w - - 0 1', goal: 'Da mate con las dos torres en 10 jugadas o menos', maxMoves: 10, elo: 3000 },
+    test: [
+      { kind: 'mate', fen: '6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1' },
+      { kind: 'mate', fen: '3k4/7R/8/8/8/8/8/R5K1 w - - 0 1' },
+      { kind: 'mate2', fen: '7k/8/8/8/8/8/R7/1R4K1 w - - 0 1', prompt: 'Mate en 2: primera jugada' },
+      { kind: 'mate', fen: '1r5k/8/8/8/8/8/r7/6K1 b - - 0 1' },
+      { kind: 'mate2', fen: '6k1/8/8/8/8/8/R7/1R4K1 w - - 0 1', prompt: 'Mate en 2: primera jugada' },
+      { kind: 'choice', question: 'En la escalera…', options: ['Dos torres se turnan: una corta y la otra da jaque', 'El rey y un peón empujan al rival'], correct: 0 },
+      { kind: 'mate', fen: '4k3/R7/8/8/8/8/8/6KR w - - 0 1' },
+      { kind: 'choice', question: 'Si el rey rival se acerca a tu torre…', options: ['Llévala lejos, al otro lado del tablero', 'Déjala ahí'], correct: 0 },
+    ],
+  },
+  {
+    id: 'P0C09', part: 0, num: 9, title: 'Mate con dama y rey',
+    summary: ['Encierra al rey en una caja con la dama, a un salto de caballo de él.', 'Cuando el rey esté en el borde, acerca TU rey.', 'Antes de cada jugada, comprueba que el rey rival tenga alguna casilla: ¡nada de ahogado!'],
+    pages: [
+      { text: 'Con dama y rey contra rey se gana siempre si sabes el método:\n\n1. Con la dama, encierra al rey en una «caja» cada vez más pequeña (pon la dama a un salto de caballo del rey).\n2. Cuando el rey esté en el borde, acerca tu rey.\n3. Da mate con la dama apoyada por tu rey.', fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1' },
+      { text: 'El peligro es el AHOGADO. Aquí juegan negras y no tienen jugadas: tablas. Antes de mover la dama, comprueba siempre que el rey rival tenga al menos una casilla libre.', fen: 'k7/8/1Q6/8/8/8/8/6K1 b - - 0 1', marks: ['a8'] },
+      { text: 'Pruébalo: da mate (sin ahogar).', tryIt: { kind: 'mate', fen: 'k7/2Q5/1K6/8/8/8/8/8 w - - 0 1', prompt: 'Da mate en 1' } },
+    ],
+    exercises: [
+      { kind: 'mate', fen: '4k3/8/4K3/8/8/8/8/Q7 w - - 0 1' },
+      { kind: 'mate', fen: '8/8/8/8/8/1K6/7Q/k7 w - - 0 1' },
+    ],
+    game: { fen: '8/8/8/3k4/8/8/8/4K1Q1 w - - 0 1', goal: 'Da mate con dama y rey en 15 jugadas o menos', maxMoves: 15, elo: 3000 },
+    test: [
+      { kind: 'mate', fen: 'k7/8/1K6/8/8/8/8/6Q1 w - - 0 1' },
+      { kind: 'mate', fen: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 1' },
+      { kind: 'mate', fen: '4k3/8/4K3/8/8/8/8/Q7 w - - 0 1' },
+      { kind: 'choice', fen: 'k7/8/1Q6/8/8/8/8/6K1 b - - 0 1', question: 'Juegan negras. ¿Qué ha pasado?', options: ['Ahogado: tablas', 'Mate'], correct: 0 },
+      { kind: 'mate', fen: 'k7/2Q5/1K6/8/8/8/8/8 w - - 0 1', prompt: 'Da mate (¡sin ahogar!)' },
+      { kind: 'choice', question: '¿Cuál es el primer paso del método?', options: ['Encerrar al rey en una caja con la dama', 'Dar jaques sin parar', 'Avanzar peones'], correct: 0 },
+      { kind: 'mate', fen: '8/8/8/8/8/1K6/7Q/k7 w - - 0 1' },
+      { kind: 'mate', fen: '6Q1/8/8/8/8/8/5K2/7k w - - 0 1' },
+    ],
+  },
+  {
+    id: 'P0C10', part: 0, num: 10, title: 'Los 3 principios de la apertura',
+    summary: ['Ocupa el centro con peones (e4, d4).', 'Desarrolla caballos y alfiles antes de mover otras piezas.', 'Enroca pronto para poner el rey a salvo.'],
+    pages: [
+      { text: 'La apertura son las primeras 10 jugadas. No hace falta memorizar: sigue 3 principios.\n\n1. CENTRO: ocupa las casillas centrales (e4, d4, e5, d5) con peones.\n2. DESARROLLO: saca caballos y alfiles hacia el centro.\n3. ENROQUE: pon el rey a salvo pronto.', fen: START, marks: ['d4', 'e4', 'd5', 'e5'] },
+      { text: 'Errores típicos que debes evitar:\n\n• Sacar la dama muy pronto: el rival la ataca y gana tiempo.\n• Mover la misma pieza muchas veces.\n• Mover los peones de los lados (a, b, g, h) sin motivo.\n\nUna buena posición tras unas jugadas: peones en el centro, caballos y alfiles fuera y el rey enrocado.', fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 6' },
+      { text: 'Pruébalo: tras 1. e4 e5, desarrolla un caballo hacia el centro.', tryIt: { kind: 'move', fen: AFTER_E4_E5, prompt: 'Desarrolla un caballo', accept: ['g1f3', 'b1c3'] } },
+    ],
+    exercises: [
+      { kind: 'move', fen: START, prompt: 'Primera jugada: ocupa el centro con un peón', accept: ['e2e4', 'd2d4'] },
+      { kind: 'move', fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', prompt: 'Pon tu rey a salvo', accept: ['e1g1'] },
+    ],
+    test: [
+      { kind: 'move', fen: START, prompt: 'Juega una buena primera jugada central', accept: ['e2e4', 'd2d4'] },
+      { kind: 'move', fen: AFTER_E4_E5, prompt: 'Desarrolla un caballo hacia el centro', accept: ['g1f3', 'b1c3'] },
+      { kind: 'choice', question: '¿Qué tres cosas buscas en la apertura?', options: ['Centro, desarrollo y enroque', 'Sacar la dama y atacar', 'Mover los peones de los lados'], correct: 0 },
+      { kind: 'move', fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', prompt: 'Pon tu rey a salvo', accept: ['e1g1'] },
+      { kind: 'choice', question: '¿Es buena idea sacar la dama en la jugada 2?', options: ['Sí', 'No: el rival la ataca ganando tiempo'], correct: 1 },
+      { kind: 'move', fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', prompt: 'Con negras: responde ocupando el centro', accept: ['e7e5', 'd7d5'] },
+      { kind: 'choice', question: '¿Qué piezas se desarrollan primero normalmente?', options: ['Caballos y alfiles', 'Torres', 'La dama'], correct: 0 },
+      { kind: 'move', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', prompt: 'Desarrolla el alfil a una casilla activa', accept: ['f1c4', 'f1b5'] },
+    ],
+  },
+  {
+    id: 'P0C11', part: 0, num: 11, title: 'Tu plan en cada jugada',
+    summary: ['Primero: ¿qué quiere la última jugada del rival?', 'Segundo: ¿mis piezas están seguras?', 'Tercero: busca Jaques, Capturas y Amenazas (JCA).'],
+    pages: [
+      { text: 'Ya conoces las reglas. Ahora, un plan para CADA jugada, siempre igual:\n\n1. ¿Qué quiere la última jugada del rival? ¿Qué ataca?\n2. ¿Mis piezas están seguras? ¿Alguna sin defensa?\n3. Busca tus Jaques, Capturas y Amenazas (JCA).\n4. Antes de soltar la pieza: ¿qué deja colgado mi jugada?' },
+      { text: 'Ejemplo: las negras acaban de jugar …Dh4. ¿Qué quiere? Ataca el peón de e4, que no tiene defensa. Defiéndelo (por ejemplo con d3 o Cc3).', fen: 'rnb1kbnr/pppp1ppp/8/4p3/2B1P2q/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3', arrows: ['h4e4'], marks: ['e4'] },
+      { text: 'Pruébalo: las blancas amenazan Dxf7 mate. Defiéndete.', tryIt: { kind: 'safe', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', prompt: 'Evita el mate' } },
+    ],
+    exercises: [
+      { kind: 'safe', fen: 'rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4', prompt: 'Salva tu caballo' },
+      { kind: 'move', fen: 'rnb1kbnr/pppp1ppp/8/4p3/2B1P2q/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3', prompt: 'Defiende lo que ataca la dama', accept: ['d2d3', 'b1c3', 'd1e2', 'd1f3', 'c4d3', 'c4d5'] },
+    ],
+    test: [
+      { kind: 'move', fen: 'rnb1kbnr/pppp1ppp/8/4p3/2B1P2q/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3', prompt: 'La dama negra ataca algo. Defiéndelo', accept: ['d2d3', 'b1c3', 'd1e2', 'd1f3', 'c4d3', 'c4d5'] },
+      { kind: 'safe', fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', prompt: 'Evita el mate' },
+      { kind: 'choice', question: 'Antes de mover, ¿qué te preguntas primero?', options: ['¿Qué quiere la última jugada del rival?', '¿Qué pieza es más bonita?'], correct: 0 },
+      { kind: 'safe', fen: 'rnbqkb1r/ppp2ppp/3p1n2/4N3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4', prompt: 'Salva tu caballo' },
+      { kind: 'choice', question: 'JCA significa…', options: ['Jaques, Capturas y Amenazas', 'Juega, Come y Avanza'], correct: 0 },
+      { kind: 'capture', fen: 'rnb1kbnr/pppp1ppp/8/4p1q1/4P3/3P4/PPP2PPP/RNBQKBNR w KQkq - 1 3' },
+      { kind: 'mate', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4' },
+      { kind: 'choice', question: 'Si el rival te deja una pieza gratis…', options: ['La capturo tras comprobar que no es una trampa', 'La ignoro'], correct: 0 },
+    ],
+  },
+  {
+    id: 'P0C12', part: 0, num: 12, title: 'Tu primera partida completa',
+    summary: ['Juega con el plan de cada jugada, sin prisa.', 'Desarrolla, enroca y no dejes piezas sin defensa.', 'Cuando ganes material, cambia piezas y busca el mate.'],
+    pages: [
+      { text: 'Ha llegado el momento: una partida completa contra el entrenador. Va a jugar flojito para que pongas en práctica todo lo que sabes.\n\nRecuerda en cada jugada: ¿qué quiere? ¿mis piezas están seguras? ¿JCA?' },
+      { text: 'Durante esta partida, si dejas una pieza sin defensa, la app te avisa. Es como jugar con un profesor al lado. Gana la partida para completar la Parte 0 del libro. ¡Mucha suerte!' },
+    ],
+    exercises: [],
+    gameTest: { fen: START, goal: 'Gana la partida al entrenador', maxMoves: 200, elo: 150, win: true },
+  },
+]
