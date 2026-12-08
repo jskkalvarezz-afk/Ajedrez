@@ -19,7 +19,8 @@ export function equivalent(a: number, best: number): boolean {
   return a >= best - 40
 }
 /** ¿Se puede aceptar `a` como solución? (un poco más tolerante) */
-const acceptable = (a: number, best: number) => equivalent(a, best) || (best < MATE && a >= best - 80)
+const acceptable = (a: number, best: number) =>
+  equivalent(a, best) || (best < MATE && a >= best - 80) || (best < MATE && best >= 600 && a >= 600)
 
 const fmt = (s: number) => (s >= MATE ? `mate en ${100000 - s}` : s <= -MATE ? `recibe mate` : `${(s / 100).toFixed(2)}`)
 

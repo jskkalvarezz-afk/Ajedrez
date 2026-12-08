@@ -1,15 +1,17 @@
 import type { Chapter, Item, Part } from './types'
 import { PART0 } from './part0'
 import { PART1 } from './part1'
+import { PART2 } from './part2'
 import { game, hangingPieces, isMate, matesInOne, parseUci, playUci, see, sideToMove, uciOf, VALUE } from '../chess/core'
 
 export const PARTS: Part[] = [
   { num: 0, title: 'Primeros pasos', range: '0 → 450', intro: 'De saber mover las piezas a jugar partidas completas y dar los mates básicos.' },
   { num: 1, title: 'No regalar', range: '450 → 800', intro: 'La seguridad de las piezas y los mates sencillos que deciden las partidas a este nivel.' },
+  { num: 2, title: 'Táctica que gana', range: '800 → 1200', intro: 'Las armas tácticas (clavada, ensartada, descubierta, desviación…), los mates típicos, tus primeras aperturas y los finales de peones.' },
 ]
 
 export const BOOK_TITLE = 'El camino al Gran Maestro'
-export const CHAPTERS: Chapter[] = [...PART0, ...PART1]
+export const CHAPTERS: Chapter[] = [...PART0, ...PART1, ...PART2]
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id)
 export const TEST_PASS = 6
 
