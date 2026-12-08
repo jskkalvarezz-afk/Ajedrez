@@ -47,6 +47,7 @@ describe.skipIf(!path)('libro verificado con Stockfish', () => {
       const acc = acceptedMoves(item)
       const problems: string[] = []
       for (const u of acc) {
+        if (u === top[0].move) continue // es la mejor jugada del motor
         const [l] = await sf!.analyse(fen, { depth: DEPTH, searchmoves: [u] })
         const s = score(l)
         const ok = item.kind === 'move' && item.teach ? s >= best - 150 || (best >= 300 && s >= 300) || (best <= -300 && s <= -300) : acceptable(s, best)
