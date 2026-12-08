@@ -21,7 +21,8 @@ export interface Page {
  * - choice: pregunta con opciones (puede llevar tablero).
  */
 export type Item =
-  | { kind: 'move'; fen: string; prompt: string; accept: string[]; explain?: string }
+  /** teach: ejercicio de reglas o de principios; no se exige la mejor jugada, solo que no sea un error. */
+  | { kind: 'move'; fen: string; prompt: string; accept: string[]; explain?: string; teach?: boolean }
   | { kind: 'mate'; fen: string; prompt?: string; explain?: string }
   | { kind: 'mate2'; fen: string; prompt?: string; explain?: string }
   | { kind: 'capture'; fen: string; prompt?: string; explain?: string }
