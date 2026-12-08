@@ -3,6 +3,7 @@ import { PART0 } from './part0'
 import { PART1 } from './part1'
 import { PART2 } from './part2'
 import { PART3 } from './part3'
+import { PART4 } from './part4'
 import { game, hangingPieces, isMate, matesInOne, parseUci, playUci, see, sideToMove, uciOf, VALUE } from '../chess/core'
 
 export const PARTS: Part[] = [
@@ -10,10 +11,11 @@ export const PARTS: Part[] = [
   { num: 1, title: 'No regalar', range: '450 → 800', intro: 'La seguridad de las piezas y los mates sencillos que deciden las partidas a este nivel.' },
   { num: 2, title: 'Táctica que gana', range: '800 → 1200', intro: 'Las armas tácticas (clavada, ensartada, descubierta, desviación…), los mates típicos, tus primeras aperturas y los finales de peones.' },
   { num: 3, title: 'Calcular y planear', range: '1200 → 1600', intro: 'Cálculo con método, ataque al rey, estructuras de peones, piezas buenas y malas, Lucena y Philidor, y tu repertorio completo.' },
+  { num: 4, title: 'Estrategia sólida', range: '1600 → 2000', intro: 'Evaluar y planear: estructuras, peón aislado, Carlsbad, casillas débiles, profilaxis, sacrificio de calidad, finales técnicos y la Española.' },
 ]
 
 export const BOOK_TITLE = 'El camino al Gran Maestro'
-export const CHAPTERS: Chapter[] = [...PART0, ...PART1, ...PART2, ...PART3]
+export const CHAPTERS: Chapter[] = [...PART0, ...PART1, ...PART2, ...PART3, ...PART4]
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id)
 export const TEST_PASS = 6
 
