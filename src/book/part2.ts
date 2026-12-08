@@ -863,7 +863,7 @@ export const PART2: Chapter[] = [
         ]
       },
       {
-        "text": "MATE DE ANASTASIA: un caballo quita casillas al rey y una torre (o la dama) da mate por la columna del borde.",
+        "text": "MATE DE ANASTASIA: un caballo quita casillas al rey y una torre (o la dama) da mate por la columna del borde. En el ejemplo juegan blancas. Solución: 24.Ce7+ Rh7 25.Dh5#. Pulsa «Ver jugada».",
         "fen": "rq3rk1/3n1pp1/p7/1p3N2/2pPp2p/1P3Q1P/P1P2PP1/R4BK1 w - - 0 24",
         "demo": [
           "f5e7",
@@ -872,7 +872,7 @@ export const PART2: Chapter[] = [
         ]
       },
       {
-        "text": "MATE ÁRABE: torre y caballo juntos. El caballo protege a la torre y además quita la casilla de escape. Solución del ejemplo: 38.Cxf6+ Rh8 39.Tg8#.",
+        "text": "MATE ÁRABE: torre y caballo juntos. El caballo protege a la torre y además quita la casilla de escape. En el ejemplo juegan blancas. Solución: 38.Cxf6+ Rh8 39.Tg8#. Pulsa «Ver jugada».",
         "fen": "6k1/1p2rr2/p4p1B/3p1n2/P1nPp1N1/2P3RP/1P5K/R7 w - - 0 38",
         "demo": [
           "g4f6",
@@ -881,7 +881,7 @@ export const PART2: Chapter[] = [
         ]
       },
       {
-        "text": "MATE DE BODEN: dos alfiles que se cruzan delante del rey enrocado largo. Solución del ejemplo: 20.Txc6+ bxc6 21.Aa6#.",
+        "text": "MATE DE BODEN: dos alfiles que se cruzan delante del rey enrocado largo. En el ejemplo juegan blancas. Solución: 20.Txc6+ bxc6 21.Aa6#. Pulsa «Ver jugada».",
         "fen": "2kr1b1r/pp1n2p1/2p1pn2/8/3P1B2/3B4/P4PPP/2R3K1 w - - 0 20",
         "demo": [
           "c1c6",
