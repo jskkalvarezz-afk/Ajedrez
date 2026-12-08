@@ -18,7 +18,12 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Stockfish verifica cada posición y solución del libro (test/engine.test.ts)
+      - run: sudo apt-get update -q && sudo apt-get install -y -q stockfish
       - run: npm test
+        env:
+          BOOK_ENGINE: required
+          BOOK_DEPTH: 20
       - run: npm run build
       - name: Versión de la caché sin conexión
         run: sed -i "s/__BUILD__/${GITHUB_RUN_NUMBER}/" dist/sw.js

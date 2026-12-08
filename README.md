@@ -11,3 +11,7 @@ App: https://jskkalvarezz-afk.github.io/Ajedrez/
 - Motor: Stockfish 19 (GPL-3). Tablero: chessground (GPL-3). Licencia del proyecto: GPL-3.0.
 
 Desarrollo: `npm install`, `npm run dev`, `npm test`, `npm run build`.
+
+Libro: cada posición y cada solución se comprueban con Stockfish en `test/engine.test.ts`
+(con `stockfish` instalado; en CI es obligatorio). `BOOK_DEPTH` fija la profundidad (20 por defecto).
+Un ejercicio con `teach: true` enseña una regla o un principio: solo se exige que la jugada no sea un error.

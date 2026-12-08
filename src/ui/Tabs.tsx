@@ -15,9 +15,12 @@ import { fmtDay } from './util'
 const STAGES = [
   { range: '0 → 450', name: 'Primeros pasos' },
   { range: '450 → 800', name: 'No regalar' },
-  { range: '800 → 1.200', name: 'Táctica básica' },
-  { range: '1.200 → 1.600', name: 'Plan y cálculo' },
-  { range: '1.600 → 2.000+', name: 'Camino al maestro' },
+  { range: '800 → 1.200', name: 'Táctica que gana' },
+  { range: '1.200 → 1.600', name: 'Calcular y planear' },
+  { range: '1.600 → 2.000', name: 'Estrategia sólida' },
+  { range: '2.000 → 2.300', name: 'Experto' },
+  { range: '2.300 → 2.500', name: 'Maestro' },
+  { range: '2.500 → 3.000', name: 'Gran Maestro y más allá' },
 ]
 export const stageInfo = (s: number) => STAGES[Math.min(s, STAGES.length - 1)]
 
@@ -148,7 +151,7 @@ export function BookTab() {
           </div>
         </div>
       ))}
-      <div class="card"><p class="muted">Próximamente: Parte 2 «Táctica básica» (800 → 1.200). Se añadirá cuando estés cerca de terminar la Parte 1.</p></div>
+      {PARTS.length < STAGES.length && <div class="card"><p class="muted">Próximamente: Parte {PARTS.length} «{STAGES[PARTS.length].name}» ({STAGES[PARTS.length].range}).</p></div>}
     </div>
   )
 }

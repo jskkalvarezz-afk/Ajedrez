@@ -1,0 +1,21 @@
+name: Ampliar problemas (1500-3000)
+# Descarga la base pública de Lichess (CC0) y añade problemas avanzados a public/puzzles.csv.
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/prepare_puzzles_advanced.py]
+permissions:
+  contents: write
+jobs:
+  puzzles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q zstd
+      - run: curl -sSfL https://database.lichess.org/lichess_db_puzzle.csv.zst -o /tmp/p.csv.zst
+      - run: zstd -dc /tmp/p.csv.zst | python3 scripts/prepare_puzzles_advanced.py - public/puzzles.csv
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/puzzles.csv
+          git commit -m "Problemas avanzados de Lichess (1500-3000) para las Partes 4 a 7" && git push || echo "Sin cambios"
